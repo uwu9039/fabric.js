@@ -215,7 +215,30 @@ describe('applyViewboxTransform()', () => {
       viewBoxHeight: 50,
     });
     expect(element.getAttribute('transform')).toBeFalsy();
+    expect(element.querySelector('g')).toBeNull();
   });
+
+  test.each([
+    ['200', '100', 'xMidYMid meet', 'matrix(1 0 0 1 50 0)'],
+    ['100', '200', 'xMinYMax meet', 'matrix(1 0 0 1 0 100)'],
+    ['100', '50', 'xMidYMid slice', 'matrix(1 0 0 1 0 -25)'],
+  ])(
+    'align a viewBox at unit scale (%s × %s, %s)',
+    (width, height, preserveAspectRatio, matrix) => {
+      const element = createSVGElement('svg', {
+        viewBox: '0 0 100 100',
+        width,
+        height,
+        preserveAspectRatio,
+      });
+
+      applyViewboxTransform(element);
+
+      expect(element.querySelector('g')?.getAttribute('transform')).toContain(
+        matrix,
+      );
+    },
+  );
 
   test('generate transform matrix for scaling', () => {
     const element = createSVGElement('svg', {
